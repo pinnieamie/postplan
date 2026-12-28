@@ -8,9 +8,11 @@ An offline-first social media planner for small businesses. Postplan imports dra
 
 Open [app/index.html](app/index.html) in a browser after downloading the repository. No account or API key is required.
 
-1. Choose **Files → Try a sample migration** and preview the two drafts.
+1. Choose **Files → Try a sample migration** and preview the two sample posts.
 2. Select **Import posts** and run the same preview again on the same day.
 3. The second preview should show **0 new posts, 2 duplicates skipped**. The import button stays disabled.
+
+When a backup differs only in a post’s status or built-in cover, Postplan keeps both versions so you can choose which to keep. Older exports omit those fields, so importing them again leaves your edits in place.
 
 For manual sync, run `python3 local.py` from the project folder with Python 3.11 or later. Visit [localhost](http://127.0.0.1:8770/) if the page does not open. Use **Sync changes → Sync now**. Press Control+C in the terminal to stop the server.
 
