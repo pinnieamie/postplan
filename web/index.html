@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postplan • Content planner</title>
+<meta name="referrer" content="no-referrer">
+<style>/*STYLE*/</style></head><body>
+<header><div class="shell top"><b class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect fill="#204d44" width="40" height="40" rx="12"/><path d="M9 29V17a8 8 0 1 1 8 8h-2v-5h2a3 3 0 1 0-3-3v12z" fill="#fff"/><path d="M24 29a7 7 0 0 1 7-7v7z" fill="#fcd17c"/></svg>Postplan</b><div class="tools"><button id="backup" class="plain"><i data-i="folder"></i>Files</button><button id="sync"><i data-i="cloud"></i><span id="syncLabel">On device</span></button></div></div></header>
+<main class="shell">
+<div class="heading"><div><h1>Content planner</h1><p id="summary"></p></div><button class="primary" id="new"><i data-i="plus"></i>New post</button></div>
+<div id="notice" hidden role="status"></div>
+<section class="calendar" aria-label="Week navigation">
+<div class="bar"><strong id="range"></strong><div class="tools"><button id="today">Today</button><button class="icon" id="prev" aria-label="Previous week"><i data-i="prev"></i></button><button class="icon" id="next" aria-label="Next week"><i data-i="next"></i></button></div></div><div id="days"></div>
+</section>
+<div class="columns"><section class="left"><div class="filters"><div class="tabs" aria-label="Post status" id="tabs"></div><label class="search"><i data-i="search"></i><input id="find" type="search" aria-label="Search posts" placeholder="Search posts"></label></div>
+<div id="feed"></div></section>
+<aside><div class="bar"><strong>Post preview</strong><button id="copy" class="icon plain" title="Copy caption" aria-label="Copy caption"><i data-i="copy"></i></button></div>
+<div id="preview"></div><div id="actions" class="tools"><button id="edit"><i data-i="edit"></i>Edit post</button><button id="done"><i data-i="check"></i><span id="doneText">Mark done</span></button></div></aside></div>
+<footer>Postplan keeps your schedule and drafts. Publishing to social networks is manual.</footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="bar"><h2 id="dialogTitle">Post</h2><button id="close" class="plain icon" aria-label="Close"><i data-i="x"></i></button></div><div id="inside"></div><p id="warning" role="alert"></p></dialog>
+<div id="toast" role="status" hidden></div>
+<script>const RUNTIME=/*MODE*/{"kind":"device"};</script>
+<script>/*MODEL*/</script>
+<script>/*APP*/</script></body></html>
