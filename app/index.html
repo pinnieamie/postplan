@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postplan • Content planner</title>
+<meta name="referrer" content="no-referrer">
+<style>:root{--ink:#162f2c;--g:#1f5648;--mut:#596d68;--line:#dee5e1;--bg:#f7f9f7;--mint:#e3f2e9;--orang:#d45d36;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d8e0dc;border-radius:9px;padding:0 15px;height:40px;background:white;font-size:.91rem;font-weight:550;white-space:nowrap;transition:background .14s,border-color .14s}button:hover{background:#edf4ef;border-color:#a3c1b4}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ea986b;outline-offset:3px}
+i{display:inline-flex;align-items:center;justify-content:center;flex:none}button.icon{width:38px;height:38px;padding:0}.plain{border-color:transparent;background:none}.primary{background:var(--g);color:white;border-color:var(--g);padding:0 20px;height:44px}.primary:hover{background:#133e34}.tools,.bar,.heading,.top,.filters,.brand,.tabs,.search,.meta,.swatches{display:flex;align-items:center;gap:10px}.bar,.heading,.top,.filters{justify-content:space-between}.shell{max-width:1190px;width:91%;margin:auto}header{border-bottom:1px solid var(--line);background:white}.top{height:75px}.brand{font-size:1.4rem;letter-spacing:-1px}.heading{margin:32px 0 24px}h1{font-size:clamp(1.85rem,3.5vw,2.35rem);letter-spacing:-1.45px;line-height:1.3}p{color:var(--mut)}#summary{margin-top:4px;font-size:.96rem}#notice{padding:12px 16px;border-radius:10px;background:#fff0db;color:#76451c;margin:0 0 18px}
+.calendar,aside,.row{background:white;border:1px solid var(--line);border-radius:16px}.calendar{padding:18px 21px 16px}.calendar .tools{gap:6px}.calendar button{height:34px}.bar strong{font-size:1.08rem;letter-spacing:-.3px}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}#days button{flex-direction:column;gap:1px;border-color:transparent;height:auto;padding:8px 0;border-radius:11px;font-size:.875rem;color:var(--mut);font-weight:500}#days b{font-size:1.25rem;line-height:1.4;color:var(--ink)}#days .now{background:var(--mint);color:var(--g)}#days .active{background:var(--g);color:white}#days .active b{color:white}.marks{height:6px;display:flex;gap:3px;margin-top:3px}.marks em{width:6px;height:6px;border-radius:100%;background:#f08b5b}.marks .draft{background:#a7adc9}.marks .done{background:#68ba99}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:26px;margin-top:26px;align-items:start}
+.filters{gap:12px;flex-wrap:wrap}.tabs{gap:3px}.tabs button{background:none;border:0;color:var(--mut);height:36px;padding:0 13px}.tabs .selected{background:#dceee4;color:#194d40}.search{border:1px solid var(--line);border-radius:9px;background:white;padding:0 12px;gap:7px;color:var(--mut)}.search input{width:130px;height:37px;border:0;font-size:.92rem;background:none}
+.group{font-size:.89rem;margin:21px 0 10px;color:#465e57;font-weight:600}.row{padding:15px;display:flex;gap:12px;margin-bottom:10px;border-radius:13px;align-items:center}.row.selected{border-color:#37816b;box-shadow:0 0 0 1px #37816b}.row .open{background:none;border:0;padding:0;height:auto;min-width:0;flex:1;justify-content:flex-start;text-align:left;gap:15px;white-space:normal}.thumb{width:80px;height:80px;flex-shrink:0;border-radius:9px;object-fit:cover;background:var(--bg)}.info{min-width:0;flex:1}.line{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:1rem;line-height:1.42;font-weight:550;margin:6px 0;overflow-wrap:anywhere}.meta{font-size:.86rem;gap:7px;font-weight:500;color:var(--mut);flex-wrap:wrap}
+.channel{color:var(--ink);display:inline-flex;align-items:center;gap:6px}.meta time{border-left:1px solid var(--line);padding-left:9px;margin-left:2px}.badge{font-size:.81rem;font-weight:550;padding:3px 10px;border-radius:20px;background:#e1f4ea;color:#1b644b}.badge.Draft{background:#f0eff8;color:#5d5383}.badge.Done{background:#eaf0f1;color:#425760}.manage{display:flex;flex-direction:column;align-items:end;gap:12px}.manage .icon{height:29px;width:31px}
+aside{padding:15px 19px 20px;position:sticky;top:12px}#preview{margin:12px 0 20px}.art{display:block;width:100%;border-radius:11px;object-fit:cover;aspect-ratio:1.55;margin-bottom:15px;background:var(--bg)}.upload{object-fit:contain}.caption{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);margin:13px 0;line-height:1.55}.actions button,#actions button{flex:1}.empty{padding:42px 10px;text-align:center;color:var(--mut);display:grid;justify-items:center;gap:14px}.empty strong{color:var(--ink);font-size:1.12rem}footer{padding:34px 0 25px;font-size:.88rem;color:var(--mut)}
+dialog{border:0;border-radius:17px;color:var(--ink);padding:24px;width:min(510px,94vw);max-height:90vh;box-shadow:0 14px 90px #0e302a26}dialog::backdrop{background:#0b211e70}h2{font-size:1.4rem;letter-spacing:-.6px}#inside{margin-top:16px;display:grid;gap:14px}form,.field{display:grid;gap:12px}.field{gap:6px;font-size:.92rem;font-weight:600;min-width:0}input:not([type=search]),textarea,select{background:white;border-radius:9px;padding:9px 10px;border:1px solid #cdd7d2;min-width:0;width:100%;font-size:1rem;font-weight:400}textarea{resize:vertical}select{appearance:none;padding-right:32px;background:no-repeat right 12px center url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%23204136' stroke-width='1.6' d='M1 1l6 6 6-6'/%3E%3C/svg%3E")}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.swatches{flex-wrap:wrap;gap:6px}.swatches button{height:47px;width:55px;padding:2px}.swatches .pick{border:2px solid var(--g)}.swatches img{width:100%;height:100%;border-radius:6px;object-fit:cover}#inside .tools{justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.danger{color:#a03024}small{font-size:.86rem;color:var(--mut);font-weight:400;display:block}#warning:not(:empty){margin-top:14px;color:#a63722}#toast{position:fixed;z-index:4;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 20px;max-width:92vw;border-radius:12px;background:var(--ink);color:white}#inside hr{margin:0;border:0;border-top:1px solid var(--line)}[hidden]{display:none!important}
+@media(max-width:1020px){.columns{grid-template-columns:minmax(0,1fr) 36%;gap:15px}.row{gap:8px;padding:12px}.thumb{height:62px;width:62px}.row .open{gap:11px}#actions{flex-wrap:wrap}.tabs button{padding:0 9px}}
+@media(max-width:800px){.columns{display:block}aside{display:none}.shell{width:93%}.heading{margin:22px 0}.calendar{padding:13px}#days{gap:3px}.top{height:64px}.brand{font-size:1.18rem;gap:7px}.brand svg{width:30px}.top .tools{gap:3px}.tools button{padding:0 11px}.filters{gap:9px}.columns{margin-top:18px}}
+@media(max-width:580px){.heading{align-items:flex-start}#new{height:39px;padding:0 12px;font-size:.87rem;gap:4px;margin-top:2px}h1{font-size:1.55rem;letter-spacing:-.9px}.bar strong{font-size:.94rem}.calendar .tools button{height:31px;padding:0 9px}.calendar .tools .icon{width:29px}#days button{font-size:.8rem}#days b{font-size:1.09rem}.search{width:100%}.search input{width:100%}.tabs{justify-content:space-between;width:100%}.tabs button{padding:0 11px}.top .tools button{font-size:.84rem;padding:0 7px}.top #backup i{display:none}.thumb{height:57px;width:53px}.meta{font-size:.80rem;gap:4px}.meta time{padding-left:5px}.line{font-size:.94rem}.badge{font-size:.76rem;padding:3px 6px}.row{padding:10px}.row .open{gap:8px}#summary{font-size:.85rem}.pair{grid-template-columns:1fr}dialog{padding:19px}.group{margin-top:15px}.top .tools{gap:1px}#syncLabel{max-width:103px;overflow:hidden;text-overflow:ellipsis}.heading{gap:7px}}
+</style></head><body>
+<header><div class="shell top"><b class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect fill="#204d44" width="40" height="40" rx="12"/><path d="M9 29V17a8 8 0 1 1 8 8h-2v-5h2a3 3 0 1 0-3-3v12z" fill="#fff"/><path d="M24 29a7 7 0 0 1 7-7v7z" fill="#fcd17c"/></svg>Postplan</b><div class="tools"><button id="backup" class="plain"><i data-i="folder"></i>Files</button><button id="sync"><i data-i="cloud"></i><span id="syncLabel">On device</span></button></div></div></header>
+<main class="shell">
+<div class="heading"><div><h1>Content planner</h1><p id="summary"></p></div><button class="primary" id="new"><i data-i="plus"></i>New post</button></div>
+<div id="notice" hidden role="status"></div>
+<section class="calendar" aria-label="Week navigation">
+<div class="bar"><strong id="range"></strong><div class="tools"><button id="today">Today</button><button class="icon" id="prev" aria-label="Previous week"><i data-i="prev"></i></button><button class="icon" id="next" aria-label="Next week"><i data-i="next"></i></button></div></div><div id="days"></div>
+</section>
+<div class="columns"><section class="left"><div class="filters"><div class="tabs" aria-label="Post status" id="tabs"></div><label class="search"><i data-i="search"></i><input id="find" type="search" aria-label="Search posts" placeholder="Search posts"></label></div>
+<div id="feed"></div></section>
+<aside><div class="bar"><strong>Post preview</strong><button id="copy" class="icon plain" title="Copy caption" aria-label="Copy caption"><i data-i="copy"></i></button></div>
+<div id="preview"></div><div id="actions" class="tools"><button id="edit"><i data-i="edit"></i>Edit post</button><button id="done"><i data-i="check"></i><span id="doneText">Mark done</span></button></div></aside></div>
+<footer>Postplan keeps your schedule and drafts. Publishing to social networks is manual.</footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="bar"><h2 id="dialogTitle">Post</h2><button id="close" class="plain icon" aria-label="Close"><i data-i="x"></i></button></div><div id="inside"></div><p id="warning" role="alert"></p></dialog>
+<div id="toast" role="status" hidden></div>
+<script>const RUNTIME=/*MODE*/{"kind":"device"};</script>
+<script>// Shared, DOM-free rules for the scheduler and import preview.
+const Planner = (() => {
+  const channels = ['Instagram','LinkedIn','Facebook','Other'];
+  const states = ['Scheduled','Draft','Done'];
+  const arts = ['coast','hills','citrus','studio','none'];
+  const key = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  const day = s => new Date(s+'T12:00:00');
+  function move(s,n) {
+    const d = day(s); d.setDate(d.getDate()+n); return key(d);
+  }
+  const monday = s => move(s,-((day(s).getDay()+6)%7));
+  const local = iso => {
+    const d=new Date(iso);
+    return key(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  };
+  function stamp(s) {
+    if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d{1,3})?)?(Z|[+-]\d\d:\d\d)?$/.test(s))throw Error('Use a date and time, such as 2026-12-30T09:15.');
+    const date=new Date(s);
+    if(!Number.isFinite(+date)||key(day(s.slice(0,10)))!==s.slice(0,10)||+s.slice(11,13)>23||
+       (!/(Z|[+-]\d\d:\d\d)$/.test(s)&&local(date)!==s.slice(0,16)))throw Error('Check the date and time.');
+    return date.toISOString();
+  }
+  function normalize(raw) {
+    if(!raw||typeof raw.text!=='string'||!raw.text.trim()||raw.text.length>2200)throw Error('Each post needs a caption of 1–2,200 characters.');
+    const image=raw.image??'';
+    if(typeof image!=='string'||image.length>100000||(image&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)))
+      throw Error('Use a JPEG, PNG or WebP smaller than 73 KB.');
+    const p={id:raw.id??crypto.randomUUID(),text:raw.text.trim(),at:stamp(raw.at??raw.dateTime),
+      status:raw.status??'Scheduled',channel:raw.channel??'Other',image,art:raw.art??'none'};
+    if(typeof p.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(p.id)||!states.includes(p.status)||!channels.includes(p.channel)||!arts.includes(p.art))throw Error('Invalid ID, status, channel or artwork.');
+    return p;
+  }
+  function validate(posts) {
+    if(!Array.isArray(posts)||posts.length>100)throw Error('This workspace supports up to 100 posts.');
+    const clean=posts.map(normalize);
+    if(new Set(clean.map(p=>p.id)).size!==clean.length)throw Error('Post IDs must be unique.');
+    if(new TextEncoder().encode(JSON.stringify(clean)).length>244000)throw Error('This workspace is full. Export a backup and remove large images.');
+    return clean;
+  }
+  function prepare(current,raw) {
+    const input=Array.isArray(raw)?raw:raw?.posts;
+    if(!Array.isArray(input)||!input.length||input.length>100)throw Error('Choose a JSON file with 1–100 posts.');
+    const signature=p=>JSON.stringify([p.text,p.at,p.channel,p.image]);
+    const seen=new Set(current.map(signature)),ids=new Set(current.map(p=>p.id));
+    const added=[];
+    input.forEach((r,i)=>{
+      let post;
+      try { post=normalize(r); } catch(e){throw Error('Post '+(i+1)+'. '+e.message)}
+      if(seen.has(signature(post)))return;
+      if(ids.has(post.id))post.id=crypto.randomUUID();
+      seen.add(signature(post));ids.add(post.id);added.push(post);
+    });
+    return {posts:validate([...current,...added]),added,skipped:input.length-added.length};
+  }
+  function examples(base) {
+    return [
+      [0,'09:30','Instagram','coast','A slow morning on the coast. Our new travel journal starts in a little seaside town, just as the first boats leave the harbour.'],
+      [0,'14:00','LinkedIn','studio','Behind the scenes at the studio. How we turned a week of field notes into a print collection.'],
+      [1,'10:15','Facebook','citrus','Fresh from the market. Three citrus recipes for a long weekend in the sun.'],
+      [2,'17:00','Instagram','hills','Taking the scenic route through the hills. Save this trail for your next weekend away.'],
+      [4,'08:30','LinkedIn','coast','The making of our latest city guide, from the very first sketch to the final proof.']
+    ].map(([offset,time,channel,art,text],i)=>normalize({dateTime:move(base,offset)+'T'+time,channel,art,text,status:i===1||i===4?'Draft':'Scheduled',id:'sample-'+art+'-'+i}));
+  }
+  return {key,day,move,monday,local,channels,states,arts,normalize,validate,prepare,examples};
+})();
+if (typeof module!=='undefined')module.exports=Planner;
+</script>
+<script>const paths={
+  prev:'m14 6-6 6 6 6',next:'m10 6 6 6-6 6',plus:'M12 5v14M5 12h14',
+  cloud:'M7 18h11a4 4 0 0 0 0-8 6.5 6.5 0 0 0-12.7.5A4 4 0 0 0 7 18Z',
+  folder:'M3 19V5h7l2 3h9v11Z M3 10h18',check:'m4 12 5 5L20 6',
+  copy:'M9 8h11v13H9zM15 5V3H4v13h2',x:'M6 6l12 12M6 18 18 6',
+  edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
+  menu:'M5 12h.7M12 12h.7M19 12h.7',photo:'M3 4h18v16H3zM3 17l5-6 4 4 3-3 6 6M15 8h1',
+  cal:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16'
+};
+function icon(name){
+  return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='menu'?3:1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
+function channelIcon(name){
+  const marks={
+    Instagram:'<rect x="1" y="1" width="20" height="20" rx="6" fill="#c83c73"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="5" y="5" width="12" height="12" rx="3.5"/><circle cx="11" cy="11" r="3"/></g><circle cx="15" cy="7.5" r="1" fill="white"/>',
+    LinkedIn:'<rect x="1" y="1" width="20" height="20" rx="4" fill="#186cb1"/><path fill="white" d="M5 9h2.5v8H5zM9 9h2.5v1.2q.8-1.5 2.7-1.5Q17 8.7 17 12v5h-2.6v-4.5q0-1.6-1.3-1.6t-1.5 1.6V17H9z"/><circle cx="6.25" cy="6" r="1.5" fill="white"/>',
+    Facebook:'<circle cx="11" cy="11" r="10" fill="#2568dc"/><path d="M13 21v-8h2.5l.4-3H13V8q0-1.5 1.5-1.5H16V4h-2q-4 0-4 4v2H8v3h2v8z" fill="#fff"/>',
+    Other:'<circle cx="11" cy="11" r="9" stroke="#52685c" stroke-width="2" fill="none"/><path d="M2 11h18M11 2q-9 9 0 18 9-9 0-18" stroke="#52685c" stroke-width="1.8" fill="none"/>'
+  };
+  return `<svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true">${marks[name]}</svg>`;
+}
+// Four self-contained paper cut-out covers. Only fixed drawings are turned into SVGs.
+const covers=(()=>{
+ const plant=`<path d="M15 400Q-3 216 90 85L78 82Q-14 193 -25 400Z" fill="#163f37"/>
+ <g fill="#19534a"><path d="M82 92Q113 5 240 48Q174 41 82 92M78 87Q218 57 220 162Q147 87 78 87M78 90Q142 107 140 239Q117 175 78 90M90 88Q48 15-55 55Q8 60 90 88M83 90Q3 52-33 194Q22 109 83 90M86 90Q103-7 42-48Q86 11 86 90"/></g>`;
+ const coast=`<rect width="600" height="400" fill="#ffcb99"/><circle cx="343" cy="137" r="72" fill="#ffefa9"/>
+ <path fill="#ba7061" d="M600 69Q508 75 492 134T385 200H600"/><path fill="#e49877" d="M0 108Q162 101 169 166Q178 189 277 195H0"/>
+ <rect y="194" width="600" height="210" fill="#267979"/><path fill="#65b5ad" d="M0 217Q100 180 300 231T600 200v200H0"/>
+ <path fill="#e5e4b5" d="M308 211q33 5 88 0-41-6-88 0M246 240q88-6 120 2-71 5-120-2M145 287q61-10 124-5-25 10-124 5M295 315q22-6 81 0-24 8-81 0"/>
+ <path d="M230 237l26-61 2 61M263 200l20 37h-20" fill="#fff9e9"/><path d="M225 241h64l-9 8h-46Z" fill="#713f36"/>
+ <path d="M600 134H485V305H325v95H600Z" fill="#fbf0d7"/><path d="M485 150a58 56 0 1 1 115 0z" fill="#df6548"/><path fill="#dc8b68" d="M485 170h-47v134h47zM438 273l-66 27h113v-27"/>
+ <path fill="#165451" d="M514 304v-92a28 30 0 1 1 56 0v92Z"/><path fill="#ec956e" d="M480 306h120v100H235v-20h38v-20h38v-20h38v-20h38v-20z"/>
+ <path fill="#ca6341" d="M0 375q144-50 254 25H0"/><g transform="translate(60 0)">${plant}</g><g fill="none" stroke="#603e31" stroke-width="3"><path d="M381 60l11 6 12-8M354 82l8 5 10-6"/></g>`;
+ const hills=`<rect width="600" height="400" fill="#ffdeba"/><circle cx="428" cy="108" r="67" fill="#f77d4b"/><path fill="#b48279" d="M0 247L170 40l96 129 40-43 117 141 177-144v277H0Z"/><path fill="#fff4d1" d="M115 108l55-68 63 85-53-26-14 22-7-24z"/>
+ <path fill="#789c78" d="M0 149Q181 272 314 221T600 151v249H0Z"/><path fill="#e5bd5e" d="M0 310Q58 263 313 252T600 229v171H0Z"/><path fill="#367864" d="M600 200Q470 210 358 273T0 311v89h600Z"/>
+ <path fill="#f6e6c1" d="M220 400q180-31 61-69t69-80q-145 32-44 61t-10 88Z"/><g fill="#164644">${[38,80,116,500,545,575].map((x,i)=>`<path transform="translate(${x} ${280+(i%3)*28})" d="M0 -130l-30 90h11l-23 65h84L20-40h10Z"/>`).join('')}</g>`;
+ const citrus=`<rect width="600" height="400" fill="#ffe7b4"/><path fill="#fd9263" d="M0 0h175L32 400H0ZM600 400V0H480L344 400Z"/><g transform="translate(281 205)"><circle r="172" fill="#f9f5dc"/><circle r="142" fill="#feac32"/>${Array.from({length:9},(_,i)=>`<path transform="rotate(${i*40})" d="M0 0V138" stroke="#fff4ce" stroke-width="7"/>`).join('')}<circle r="18" fill="#fff4cd"/></g><path fill="#145945" d="M105 80Q210-45 317 80Q185 180 105 80M354 333q60-113 198-100-24 114-198 100"/><circle fill="#ff6c32" cx="108" cy="306" r="83"/>`;
+ const studio=`<rect width="600" height="400" fill="#e6d6bb"/><rect x="62" y="25" width="300" height="276" fill="#fcf7dd"/><circle cx="211" cy="145" r="94" fill="#d3603c"/><path fill="#334e5c" d="M87 275l98-174 91 174z"/><rect y="284" width="600" height="116" fill="#af673c"/><path fill="#8c452a" d="M0 400l480-116H185L0 304"/><path fill="none" stroke="#345448" stroke-width="8" d="M465 235q-15-141-94-183M459 234q50-152 107-180"/><g fill="#215446"><ellipse cx="395" cy="72" rx="75" ry="28" transform="rotate(39 395 72)"/><ellipse cx="518" cy="120" rx="90" ry="26" transform="rotate(-40 518 120)"/><ellipse cx="410" cy="158" rx="70" ry="23" transform="rotate(22 410 158)"/></g><path fill="#f3b451" d="M415 196h92l-11 34q82 66-4 108h-62q-88-41-4-108z"/><path fill="#f5e8cd" d="M146 330h186l-66 48H74Z"/>`;
+ return Object.fromEntries(Object.entries({coast,citrus,hills,studio}).map(([k,v])=>[k,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">'+v+'</svg>')]));
+})();
+
+const $=id=>document.getElementById(id), P=Planner;
+const today=()=>P.key(new Date()), readable=(d,opt)=>new Intl.DateTimeFormat('en-US',opt).format(d);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const showTime=p=>readable(new Date(p.at),{hour:'numeric',minute:'2-digit'});
+const dateLabel=d=>readable(P.day(d),{weekday:'long',month:'short',day:'numeric'});
+let week=P.monday(today()),date='',filter='Week',selected='',owner='',localKey='',state={posts:[],rev:0,dirty:false};
+let timer=0, saving=false, tabChanged=false;
+function notify(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3400)}
+function warn(t=''){$('notice').textContent=t;$('notice').hidden=!t}
+function openDialog(title,content){
+ $('dialogTitle').textContent=title;$('inside').innerHTML=content;$('warning').textContent='';
+ if(!$('modal').open)$('modal').showModal();
+}
+function closeDialog(){$('modal').close()}
+function fail(e){if($('modal').open)$('warning').textContent=e.message;else warn(e.message)}
+$('close').onclick=closeDialog;
+document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
+function save(next){
+ if(tabChanged)throw Error('Another tab has saved a change. Download a backup from Files, then reload this page.');
+ const value={rev:next.rev,dirty:next.dirty,posts:P.validate(next.posts)};
+ if(!localKey)throw Error('Wait until your planner loads.');
+ try{localStorage.setItem(localKey,JSON.stringify(value))}catch{throw Error('Browser storage is unavailable. Allow storage or export a backup.')}
+ state=value;
+}
+function setPosts(posts,msg,focus){
+ try{save({...state,dirty:true,posts})}catch(e){fail(e);return}
+ if(focus){week=P.monday(P.local(focus.at).slice(0,10));date='';filter='Week';selected=focus.id;$('find').value=''}
+ closeDialog();render();notify(msg);
+}
+function thumbnail(p,full=false){
+ const src=p.image||covers[p.art];
+ if(!src)return full?'':`<i class="thumb">${icon('photo')}</i>`;
+ return `<img alt="" class="${full?'art':'thumb'} ${p.image&&full?'upload':''}" src="${esc(src)}">`;
+}
+function info(p,detail=false){
+ return `<div class="meta"><span class="channel">${channelIcon(p.channel)} ${p.channel}</span><time>${showTime(p)}</time>${detail?badge(p):''}</div>`
+}
+function badge(p){return `<span class="badge ${p.status}">${p.status}</span>`}
+function preview(p){
+ return thumbnail(p,true)+info(p,true)+`<p class="caption">${esc(p.text)}</p><small>${dateLabel(P.key(new Date(p.at)))} · ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time')}</small>`
+}
+function render(){
+ const dayOf=p=>P.key(new Date(p.at)),days=Array.from({length:7},(_,i)=>P.move(week,i));
+ const posts=state.posts.slice().sort((a,b)=>a.at.localeCompare(b.at));
+ const weekly=posts.filter(p=>days.includes(dayOf(p)));
+ $('range').textContent=readable(P.day(week),{month:'long',day:'numeric'})+' – '+readable(P.day(days[6]),{month:'short',day:'numeric',year:'numeric'});
+ $('summary').textContent=weekly.filter(x=>x.status==='Scheduled').length+' scheduled this week, '+posts.filter(x=>x.status==='Draft').length+' drafts in total';
+ $('days').innerHTML=days.map((d,i)=>{
+   const marks=weekly.filter(p=>dayOf(p)===d).map(p=>'<em class="'+p.status.toLowerCase()+'"></em>');
+   return `<button data-day="${d}" aria-label="${dateLabel(d)}, ${marks.length} posts" aria-pressed="${date===d}" class="${date===d?'active':d===today()?'now':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}<b>${P.day(d).getDate()}</b><span class="marks">${marks.slice(0,4).join('')}</span></button>`;
+ }).join('');
+ $('tabs').innerHTML=['Week','Drafts','Done','All posts'].map(t=>`<button data-tab="${t}" aria-pressed="${t===filter}" class="${t===filter?'selected':''}">${t}</button>`).join('');
+ const q=$('find').value.toLowerCase().trim();
+ const matches=posts.filter(p=>(filter==='Week'?days.includes(dayOf(p))&&(!date||date===dayOf(p)):filter==='All posts'||p.status===(filter==='Done'?'Done':'Draft'))&&[p.text,p.channel,p.status].join(' ').toLowerCase().includes(q));
+ const focus=matches.find(p=>p.id===selected)||matches[0];selected=focus?.id||'';
+ let last='';
+ $('feed').innerHTML=matches.map(p=>{
+   const d=dayOf(p), heading=last===d?'':`<h3 class="group">${d===today()?'Today, ':''}${dateLabel(d)}${d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):''}</h3>`;last=d;
+   return heading+`<article class="row ${p===focus?'selected':''}"><button class="open" data-id="${p.id}" aria-pressed="${p===focus}">${thumbnail(p)}<div class="info">${info(p)}<div class="line">${esc(p.text)}</div></div></button><div class="manage">${badge(p)}<button class="icon plain" aria-label="Post actions" data-menu="${p.id}">${icon('menu')}</button></div></article>`
+ }).join('')||`<div class="empty">${icon('cal')}<strong>${q?'No matching posts':date?'Nothing planned for '+dateLabel(date):'No posts in this view'}</strong><button id="emptyAction">${q?'Clear search':'Create a post'}</button></div>`;
+ if($('emptyAction'))$('emptyAction').onclick=()=>{if(q){$('find').value='';render()}else editor()};
+ $('preview').innerHTML=focus?preview(focus):'<div class="empty">Choose a post to see its preview.</div>';
+ $('actions').hidden=!focus;$('copy').disabled=!focus;$('doneText').textContent=focus?.status==='Done'?'Reopen':'Mark done';
+ $('syncLabel').textContent=!owner?'On device':state.dirty?'Sync changes':state.rev?'Synced':'Sync';
+}
+function moveWeek(n){week=n?P.move(week,7*n):P.monday(today());date='';filter='Week';$('find').value='';render()}
+$('prev').onclick=()=>moveWeek(-1);$('next').onclick=()=>moveWeek(1);$('today').onclick=()=>moveWeek(0);
+$('days').onclick=e=>{const d=e.target.closest('button')?.dataset.day;if(d){date=d===date?'':d;filter='Week';$('find').value='';render()}};
+$('tabs').onclick=e=>{const t=e.target.dataset.tab;if(t){filter=t;date='';render()}};
+$('find').oninput=render;
+const current=()=>state.posts.find(p=>p.id===selected);
+$('feed').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!(b.dataset.id||b.dataset.menu))return;
+ selected=b.dataset.id||b.dataset.menu;render();
+ if(b.dataset.menu||matchMedia('(max-width:800px)').matches)menu(current());
+};
+$('new').onclick=()=>editor();
+$('edit').onclick=()=>editor(current());
+$('copy').onclick=()=>copyCaption(current());
+$('done').onclick=()=>toggle(current());
+async function copyCaption(p){
+ try{await navigator.clipboard.writeText(p.text);closeDialog();notify('Caption copied')}
+ catch{openDialog('Copy caption',`<textarea id="clip" rows="7" readonly>${esc(p.text)}</textarea>`);$('clip').select()}
+}
+function toggle(p){
+ const next={...p,status:p.status==='Done'?'Scheduled':'Done'};
+ setPosts(state.posts.map(v=>v.id===p.id?next:v),next.status==='Done'?'Marked done':'Post reopened');
+}
+function confirmChange(title,msg,action,accept){
+ openDialog(title,`<p>${esc(msg)}</p><div class="tools"><button id="cancel">Cancel</button><button id="ok" class="primary">${esc(action)}</button></div>`);
+ $('cancel').onclick=closeDialog;$('ok').onclick=accept;
+}
+function menu(p){
+ openDialog('Post details',`<div>${preview(p)}</div><div class="pair"><button id="editOne">Edit post</button><button id="dupe">Duplicate</button><button id="copyOne">Copy caption</button><button id="finish">${p.status==='Done'?'Reopen':'Mark done'}</button></div><button id="del" class="danger">Delete post</button>`);
+ $('editOne').onclick=()=>editor(p);$('copyOne').onclick=()=>copyCaption(p);
+ $('dupe').onclick=()=>editor({...p,id:undefined,status:'Draft'});$('finish').onclick=()=>toggle(p);
+ $('del').onclick=()=>confirmChange('Delete post?','This removes the post from this device. The change will reach other devices on your next sync.','Delete',()=>setPosts(state.posts.filter(v=>v.id!==p.id),'Post deleted'));
+}
+const options=(list,sel)=>list.map(o=>`<option ${o===sel?'selected':''}>${o}</option>`).join('');
+function editor(p={}){
+ let art=p.art||'none',image=p.image||'';
+ const at=p.at?P.local(p.at):(date||(P.monday(today())===week?today():week))+'T10:00';
+ openDialog(p.id?'Edit post':'New post',`<form id="postForm"><label class="field">Caption<textarea id="body" rows="4" placeholder="What would you like to share?" maxlength="2200" required>${esc(p.text||'')}</textarea></label>
+ <div class="pair"><label class="field">Channel<select id="channel">${options(P.channels,p.channel)}</select></label><label class="field">Status<select id="status">${options(P.states,p.status||'Draft')}</select></label></div>
+ <label class="field">Date and time<input id="at" type="datetime-local" value="${at}" required><small>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time')} · For planning only. You publish manually.</small></label>
+ <div class="field">Cover<div id="swatches" class="swatches"></div><input hidden type="file" id="image" accept="image/jpeg,image/png,image/webp"><small>Choose a cover or upload a JPEG, PNG or WebP up to 73 KB.</small></div>
+ <div class="tools"><button type="button" id="cancel">Cancel</button><button id="save" class="primary">Save post</button></div></form>`);
+ function swatches(){
+  $('swatches').innerHTML=P.arts.map(a=>`<button type="button" aria-label="Cover ${a}" data-art="${a}" class="${!image&&art===a?'pick':''}">${covers[a]?'<img src="'+covers[a]+'" alt="">':icon('x')}</button>`).join('')+`<button id="chooseFile" aria-label="Upload cover" type="button" class="${image?'pick':''}">${image?'<img src="'+esc(image)+'" alt="">':icon('photo')}</button>`;
+  $('chooseFile').onclick=()=>$('image').click();
+ }
+ swatches();
+ $('swatches').onclick=e=>{const a=e.target.closest('button')?.dataset.art;if(a){art=a;image='';$('image').value='';swatches()}};
+ $('image').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>74700)return fail(Error('Choose a supported image up to 73 KB.'));
+  const r=new FileReader();$('save').disabled=true;
+  r.onload=()=>{if(!$('swatches'))return;image=r.result;art='none';swatches();$('warning').textContent='';$('save').disabled=false};
+  r.onerror=()=>{if($('save'))$('save').disabled=false;fail(Error('Could not load this file.'))};r.readAsDataURL(f);
+ };
+ $('cancel').onclick=closeDialog;
+ $('postForm').onsubmit=e=>{
+  e.preventDefault();
+  try{
+   const post=P.normalize({id:p.id,text:$('body').value,dateTime:$('at').value,channel:$('channel').value,status:$('status').value,art,image});
+   setPosts([...state.posts.filter(v=>v.id!==post.id),post],'Post saved on this device',post);
+  }catch(e){fail(e)}
+ };
+}
+
+// Export is independent of the remote connection. Imported items never overwrite local records.
+function backup(){
+ const url=URL.createObjectURL(new Blob([JSON.stringify({format:'postplan-1',posts:state.posts},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.download='postplan-'+today()+'.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function importPreview(raw){
+ try{
+   const result=P.prepare(state.posts,JSON.parse(raw));
+   openDialog('Review import',`<p>${result.added.length} new posts, ${result.skipped} duplicates skipped. Your existing posts will stay in place.</p>
+   <small>Dates without a time zone use this device’s local time.</small>
+   ${result.added.slice(0,3).map(p=>'<div><strong>'+esc(p.text.slice(0,70))+'</strong><small>'+dateLabel(P.key(new Date(p.at)))+' · '+showTime(p)+'</small></div>').join('')}
+   <div class="tools"><button id="cancel">Cancel</button><button id="doImport" class="primary" ${result.added.length?'':'disabled'}>Import posts</button></div>`);
+   $('cancel').onclick=closeDialog;
+   $('doImport').onclick=()=>setPosts(result.posts,'Imported '+result.added.length+' posts',result.added[0]);
+ }catch(e){fail(e instanceof SyntaxError?Error('Invalid JSON. Nothing was imported.'):e)}
+}
+$('backup').onclick=()=>{
+ let sameOrigin=false;
+ try{sameOrigin=!!localStorage.getItem('posts')}catch{}
+ openDialog('Files and migration',`<p>${state.posts.length} of 100 posts on this device. Download a backup before moving to a new browser.</p>
+ <button id="download">Download JSON backup</button><hr>
+ <strong>Import a schedule</strong><small>Use a Postplan backup or the original scheduler’s JSON export. This does not change the source file.</small>
+ <input type="file" accept=".json,application/json" id="upload" aria-label="Import JSON">
+ ${sameOrigin?'<button id="old">Review old browser drafts</button>':''}
+ <button id="try">Try a sample migration</button>
+ ${state.posts.some(p=>p.id.startsWith('sample-'))?'<button class="danger" id="clearSample">Remove sample posts</button>':''}`);
+ $('download').onclick=backup;
+ $('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(f.size>1000000)return fail(Error('Please select a JSON file smaller than 1 MB.'));
+  try{importPreview(await f.text())}catch{fail(Error('Unable to read the file.'))}
+ };
+ if(sameOrigin)$('old').onclick=()=>importPreview(localStorage.getItem('posts'));
+ $('try').onclick=()=>importPreview(JSON.stringify([{text:'A first look at our new collection.',dateTime:today()+'T11:15',image:null},{text:'The studio is open this weekend.',dateTime:today()+'T16:45',image:null}]));
+ if($('clearSample'))$('clearSample').onclick=()=>confirmChange('Remove samples?','Only the built-in sample posts will be removed from this device.','Remove samples',()=>setPosts(state.posts.filter(p=>!p.id.startsWith('sample-')),'Samples removed'));
+};
+const aws=RUNTIME.kind==='aws';
+const authKey='postplan.session';
+const isHosted=RUNTIME.kind!=='device';
+const bytes64=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+async function login(){
+ const secret=bytes64(crypto.getRandomValues(new Uint8Array(36))),nonce=crypto.randomUUID();
+ const challenge=bytes64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret)));
+ sessionStorage.setItem('postplan.login',JSON.stringify({secret,nonce}));
+ const query=new URLSearchParams({client_id:RUNTIME.client,redirect_uri:location.origin+'/',response_type:'code',scope:'openid',state:nonce,code_challenge_method:'S256',code_challenge:challenge});
+ location.assign(RUNTIME.login+'/oauth2/authorize?'+query);
+}
+function logout(){
+ sessionStorage.removeItem(authKey);
+ const query=new URLSearchParams({client_id:RUNTIME.client,logout_uri:location.origin+'/'});
+ location.assign(RUNTIME.login+'/logout?'+query);
+}
+async function callback(){
+ const params=new URLSearchParams(location.search);
+ if(!params.has('code')&&!params.has('error'))return;
+ const request=JSON.parse(sessionStorage.getItem('postplan.login')||'null');
+ sessionStorage.removeItem('postplan.login');history.replaceState(null,'','/');
+ if(!request||!params.get('code')||request.nonce!==params.get('state'))throw Error('Sign-in was interrupted. Please try again.');
+ const body=new URLSearchParams({client_id:RUNTIME.client,code:params.get('code'),code_verifier:request.secret,grant_type:'authorization_code',redirect_uri:location.origin+'/'});
+ const r=await fetch(RUNTIME.login+'/oauth2/token',{method:'POST',body});
+ if(!r.ok)throw Error('Please sign in again.');
+ const j=await r.json(); if(!j.access_token)throw Error('Sign-in failed.');
+ sessionStorage.setItem(authKey,j.access_token);
+}
+async function remote(payload){
+ const headers={'X-Postplan':'1'};
+ if(aws){
+   const token=sessionStorage.getItem(authKey);
+   if(!token)throw Error('Sign in to sync.');
+   headers.Authorization='Bearer '+token;
+ }
+ if(payload)headers['Content-Type']='application/json';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+ try{
+  const res=await fetch('/api/plan',{headers,method:payload?'PUT':'GET',cache:'no-store',body:payload?JSON.stringify(payload):undefined,signal:controller.signal});
+  if(res.status===409)throw Error('A newer version exists. Download your backup and load the newest version first.');
+  if(!res.ok)throw Error(res.status===401?'Sign in to sync.':res.status===413?'Plan too large. Export a backup and remove large images.':'Sync unavailable. Please retry.');
+  const j=await res.json();
+  if(!Number.isSafeInteger(j.rev)||j.rev<0||(!payload&&!j.owner))throw Error('Invalid sync response.');
+  if(!payload){j.posts=P.validate(j.posts);if(owner&&owner!==j.owner)throw Error('Your account changed. Export and reload.')}
+  return j;
+ }finally{clearTimeout(timer)}
+}
+function syncDialog(){
+ if(!isHosted){
+  openDialog('Device storage','<p>This standalone copy stores posts in this browser. Use Files to move a backup to another device or open the connected version for sync.</p><button id="down">Download backup</button>');$('down').onclick=backup;return;
+ }
+ if(!owner){if(aws)login();else location.reload();return}
+ openDialog('Sync your planner',`<p>${state.dirty?'Changes are saved on this device.':'Your local version is '+state.rev+'.'} Sync to save them to your ${aws?'AWS':RUNTIME.kind==='local'?'local test':'private'} workspace and check for newer posts.</p>
+ <small>Sync includes sample posts. Remove them under Files if you prefer. An open tab can still save edits offline.</small>
+ <button id="doSync" class="primary">Sync now</button><button id="down">Download local backup</button>${aws?'<button id="auth">Sign in again</button><button id="out">Sign out</button>':''}`);
+ $('down').onclick=backup;
+ if(aws){$('auth').onclick=login;$('out').onclick=logout}
+ $('doSync').onclick=async()=>{
+  if(saving)return;
+  saving=true;$('doSync').disabled=true;$('doSync').textContent='Syncing…';
+  const rev=state.rev,postRef=state.posts;
+  try{
+   const newer=await remote();
+   if(postRef!==state.posts||!$('doSync'))return;
+   if(state.dirty&&newer.rev!==rev){
+     openDialog('Two versions found',`<p>Another device saved version ${newer.rev}. Your changes are still on this device. Download them before you load the newer version. You can import the backup later to merge posts.</p><button id="down">Download my changes</button><button id="load" disabled>Replace local copy with version ${newer.rev}</button><button id="later">Keep editing locally</button>`);
+     $('down').onclick=()=>{backup();$('load').disabled=false};$('later').onclick=closeDialog;
+     $('load').onclick=()=>{try{save({...newer,dirty:false});closeDialog();render();warn();notify('Loaded remote version')}catch(e){fail(e)}};
+     return;
+   }
+   if(state.dirty){
+     const receipt=await remote({owner,rev,posts:postRef});
+     save({...state,rev:receipt.rev,dirty:state.posts!==postRef});
+   }else save({...newer,dirty:false});
+   warn();if($('doSync'))closeDialog();render();notify('Synced version '+state.rev);
+  }catch(e){fail(e)}
+  finally{saving=false;if($('doSync')){$('doSync').disabled=false;$('doSync').textContent='Retry sync'}}
+ };
+}
+$('sync').onclick=syncDialog;
+addEventListener('storage',e=>{if(e.key===localKey||e.key===null){tabChanged=true;warn('Changes in another tab detected. Export a backup if needed, then reload before editing.')}});
+addEventListener('offline',()=>warn('Offline. Keep this tab open. Changes stay here until you sync.'));
+addEventListener('online',()=>warn('Back online. Select Sync to check for changes.'));
+async function init(){
+ let other=null,err='';
+ if(isHosted)try{
+  if(aws)await callback();
+  other=await remote();owner=other.owner;
+ }catch(e){err=e.message}
+ if(aws&&!owner){
+  document.querySelector('main').innerHTML='<div class="empty"><h1>Sign in to your planner</h1><p>Open your private schedule with Amazon Cognito.</p><button class="primary" id="signin">Sign in</button></div>';
+  $('backup').hidden=true;$('sync').hidden=true;$('signin').onclick=login;return;
+ }
+ localKey='postplan.v1.'+RUNTIME.kind+'.'+(owner||'device');
+ let cached;
+ try{cached=JSON.parse(localStorage.getItem(localKey)||'null');if(cached)cached.posts=P.validate(cached.posts)}
+ catch{warn('The saved plan could not be opened. Check browser storage before editing.');tabChanged=true}
+ if(cached&&(cached.dirty||!other||cached.rev>=other.rev)){state=cached;if(other&&cached.rev!==other.rev)warn('A newer server version is available. Sync to compare.')}
+ else if(other?.rev)state={posts:other.posts,rev:other.rev,dirty:false};
+ else state={posts:P.examples(today()),rev:0,dirty:true};
+ try{save(state)}catch(e){warn(e.message)}
+ if(err)warn('Device-only preview. Open the signed-in planner to sync. Files lets you export these posts.');
+ if(owner&&state.rev&&!state.posts.some(p=>P.monday(P.key(new Date(p.at)))===week))filter='All posts';
+ render();
+}
+init().catch(fail);
+</script></body></html>
