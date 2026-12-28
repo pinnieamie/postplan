@@ -38,3 +38,26 @@ test('storage limits',()=>{
 test('sample posts round-trip',()=>{
  const src=P.examples('2026-12-26');assert.deepEqual(P.validate(JSON.parse(JSON.stringify(src))),src);
 });
+
+for (const [field,value] of [['status','Done'],['art','studio']]) {
+  test('a backup with a different '+field+' keeps both versions and imports only once',()=>{
+    const original=P.normalize({...legacy[0],id:'entry',status:'Draft',art:'coast'});
+    const revised={...original,[field]:value};
+    const backup={format:'postplan-1',posts:[revised]};
+    const result=P.prepare([original],backup);
+    assert.equal(result.added.length,1);
+    assert.equal(result.posts.length,2);
+    assert.notEqual(result.posts[1].id,original.id);
+    assert.deepEqual(result.posts[0],original);
+    assert.deepEqual({...result.posts[1],id:original.id},revised);
+    const again=P.prepare(result.posts,backup);
+    assert.deepEqual(again.posts,result.posts);
+    assert.equal(again.skipped,1);
+  });
+}
+test('a repeated legacy import preserves local status and cover without a second copy',()=>{
+  const edited=P.normalize({...legacy[0],status:'Done',art:'hills'});
+  const result=P.prepare([edited],[legacy[0]]);
+  assert.equal(result.skipped,1);
+  assert.deepEqual(result.posts,[edited]);
+});
