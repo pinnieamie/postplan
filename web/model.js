@@ -40,17 +40,24 @@ const Planner = (() => {
   function prepare(current,raw) {
     const input=Array.isArray(raw)?raw:raw?.posts;
     if(!Array.isArray(input)||!input.length||input.length>100)throw Error('Choose a JSON file with 1–100 posts.');
-    const signature=p=>JSON.stringify([p.text,p.at,p.channel,p.image]);
-    const seen=new Set(current.map(signature)),ids=new Set(current.map(p=>p.id));
-    const added=[];
-    input.forEach((r,i)=>{
+    const merged=current.slice(), ids=new Set(current.map(p=>p.id));
+    input.forEach((rawPost,i)=>{
       let post;
-      try { post=normalize(r); } catch(e){throw Error('Post '+(i+1)+'. '+e.message)}
-      if(seen.has(signature(post)))return;
+      try { post=normalize(rawPost); } catch(e){throw Error('Post '+(i+1)+'. '+e.message)}
+      // Older exports lack status and artwork. Compare only the details they supply.
+      const duplicate=merged.some(saved=>
+        saved.text===post.text && saved.at===post.at &&
+        saved.channel===post.channel && saved.image===post.image &&
+        (rawPost.status==null || saved.status===post.status) &&
+        (rawPost.art==null || saved.art===post.art)
+      );
+      if(duplicate)return;
       if(ids.has(post.id))post.id=crypto.randomUUID();
-      seen.add(signature(post));ids.add(post.id);added.push(post);
+      ids.add(post.id);
+      merged.push(post);
     });
-    return {posts:validate([...current,...added]),added,skipped:input.length-added.length};
+    const added=merged.slice(current.length);
+    return {posts:validate(merged),added,skipped:input.length-added.length};
   }
   function examples(base) {
     return [
