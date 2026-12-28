@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+.env*
+*.env
+.DS_Store
+.aws/
+.aws-sam/
+samconfig.*
+*.pem
+*.key
+postplan-*.json

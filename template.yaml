@@ -1,0 +1,188 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Postplan portfolio lab with an invite-only sign-in and versioned, per-user sync.
+Parameters:
+  LoginPrefix:
+    Type: String
+    Description: Choose a unique lowercase prefix for the managed sign-in page.
+    AllowedPattern: '^[a-z][a-z0-9-]{5,39}[a-z0-9]$'
+Resources:
+  Http:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-http'
+      ProtocolType: HTTP
+  PlannerTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: owner
+          AttributeType: S
+      KeySchema:
+        - AttributeName: owner
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+  Users:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      UsernameAttributes: [email]
+      UsernameConfiguration: {CaseSensitive: false}
+      AutoVerifiedAttributes: [email]
+      UserPoolTier: LITE
+      DeletionProtection: INACTIVE
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+  SignIn:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref Users
+      Domain: !Ref LoginPrefix
+      ManagedLoginVersion: 1
+  BrowserClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Users
+      ClientName: Postplan
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid]
+      CallbackURLs:
+        - !Sub '${Http.ApiEndpoint}/'
+      LogoutURLs:
+        - !Sub '${Http.ApiEndpoint}/'
+      PreventUserExistenceErrors: ENABLED
+  Authorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref Http
+      AuthorizerType: JWT
+      Name: PostplanAccess
+      IdentitySource: ['$request.header.Authorization']
+      JwtConfiguration:
+        Audience: [!Ref BrowserClient]
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${Users}'
+  AppLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  PlannerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: StorePlan
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem', 'dynamodb:PutItem']
+                Resource: !GetAtt PlannerTable.Arn
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource: !GetAtt AppLogs.Arn
+  Planner:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: app/
+      Runtime: python3.13
+      Handler: handler.lambda_handler
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt PlannerRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref AppLogs
+      Environment:
+        Variables:
+          TABLE: !Ref PlannerTable
+          CLIENT_ID: !Ref BrowserClient
+          LOGIN_URL: !Sub 'https://${LoginPrefix}.auth.${AWS::Region}.amazoncognito.com'
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Planner
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Http}/*/*'
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Http
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Planner.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 12000
+  Home:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Http
+      RouteKey: 'GET /'
+      AuthorizationType: NONE
+      Target: !Sub 'integrations/${Integration}'
+  ReadPlan:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Http
+      RouteKey: 'GET /api/plan'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Authorizer
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+  SavePlan:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Http
+      RouteKey: 'PUT /api/plan'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Authorizer
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [Home, ReadPlan, SavePlan, Invoke]
+    Properties:
+      ApiId: !Ref Http
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 6
+        ThrottlingRateLimit: 3
+  HandlerErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Check function logs and the table's availability for failed requests.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Statistic: Sum
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 1
+      Period: 300
+      EvaluationPeriods: 1
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Planner
+Outputs:
+  PlannerURL:
+    Value: !Sub '${Http.ApiEndpoint}/'
+  PoolId:
+    Value: !Ref Users
+  ErrorAlarm:
+    Value: !Ref HandlerErrors
