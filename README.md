@@ -2,7 +2,9 @@
 
 An offline-first social media planner for small businesses. Postplan imports drafts from an earlier browser app, flags duplicates and checks for conflicting edits when users sync.
 
-**Project status** — The local prototype runs with Python, JavaScript and SQLite. The [AWS SAM template](template.yaml) describes a proposed deployment. Live AWS services have not been tested.
+**Working prototype.** The browser app supports offline editing. A local Python API and SQLite database handle manual sync.
+
+**Proposed AWS design.** [Explore the architecture and design decisions](docs/aws-architecture.md) or [view the AWS SAM template](template.yaml). The cloud version has not been deployed or tested on AWS.
 
 ## Try the migration
 
@@ -20,21 +22,15 @@ The local server uses a single demo account. The browser-only file and the local
 
 ## Why I revisited this project
 
-A classmate and I built the original scheduler as a university capstone. The first version kept drafts in one browser. I chose to extend that idea with an AI-assisted prototype focused on migration and offline editing.
+A classmate and I built the original scheduler as a university capstone. The first version kept drafts in one browser. I extended the planner so people could import existing drafts, skip duplicates and continue editing offline.
 
 The design keeps a local copy for quick edits and gives the server a way to reject outdated changes. If two devices start with revision 7, the first successful write creates revision 8. The other device must reconcile its edits before syncing again.
 
 ## Proposed AWS architecture
 
-```mermaid
-flowchart TD
-    UI[Browser planner] <-->|Save drafts| Local[Browser storage]
-    UI <-->|Sign in| ID[Amazon Cognito]
-    UI -->|Sync with access token| API[API Gateway]
-    API -->|Verified identity| Fn[Python on AWS Lambda]
-    Fn -->|Conditional write| DB[(DynamoDB)]
-    Fn -->|Logs and errors| Logs[CloudWatch]
-```
+[![Postplan architecture showing offline editing, Cognito sign-in, API Gateway, Lambda, DynamoDB and CloudWatch](docs/postplan-aws.svg)](docs/aws-architecture.md)
+
+In the proposed design, Amazon Cognito signs users in. API Gateway checks each sync request before passing it to a Python function on AWS Lambda. The function uses the verified user ID to select a plan in DynamoDB and checks its revision before saving. CloudWatch collects logs and tracks function errors.
 
 | Decision | Reason | Trade-off |
 | --- | --- | --- |
