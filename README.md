@@ -4,7 +4,7 @@ An offline-first social media planner for small businesses. Postplan imports dra
 
 **Working prototype.** The browser app supports offline editing. A local Python API and SQLite database handle manual sync.
 
-**Proposed AWS design.** [Explore the architecture and design decisions](docs/aws-architecture.md) or [view the AWS SAM template](template.yaml). The cloud version has not been deployed or tested on AWS.
+**AWS deployment · January 2027.** I deployed Postplan with AWS SAM and CloudFormation in the Mumbai Region. I verified that a new user could sign in with Amazon Cognito, change the temporary password and open the planner. [Explore the architecture and design decisions](docs/aws-architecture.md) or [view the AWS SAM template](template.yaml).
 
 ## Try the migration
 
@@ -26,17 +26,17 @@ A classmate and I built the original scheduler as a university capstone. The fir
 
 The design keeps a local copy for quick edits and gives the server a way to reject outdated changes. If two devices start with revision 7, the first successful write creates revision 8. The other device must reconcile its edits before syncing again.
 
-## Proposed AWS architecture
+## AWS architecture
 
 [![Postplan architecture showing offline editing, Cognito sign-in, API Gateway, Lambda, DynamoDB and CloudWatch](docs/postplan-aws.svg)](docs/aws-architecture.md)
 
-In the proposed design, Amazon Cognito signs users in. API Gateway checks each sync request before passing it to a Python function on AWS Lambda. The function uses the verified user ID to select a plan in DynamoDB and checks its revision before saving. CloudWatch collects logs and tracks function errors.
+Amazon Cognito signs users in. API Gateway checks each sync request before passing it to a Python function on AWS Lambda. The function uses the verified user ID to select a plan in DynamoDB and checks its revision before saving. CloudWatch collects logs and tracks function errors.
 
 | Decision | Reason | Trade-off |
 | --- | --- | --- |
 | Manual sync | Users can edit when offline and choose when to upload. | Changes stay local until the next sync. |
 | One revision per planner | A conditional write prevents a stale copy from overwriting the latest plan. | Two edits to separate posts can still conflict. |
-| Account ID from verified claims | The backend checks the owner before accepting a write. | Live sign-in and AWS permissions still need integration testing. |
+| Account ID from verified claims | The backend checks the owner before accepting a write. | Live data isolation and IAM permissions still need testing. |
 
 ## Test locally
 
